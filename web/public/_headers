@@ -1,0 +1,12 @@
+# Netlify : la coquille de l'app et le service worker sont toujours revalidés (mises à jour détectées),
+# les fichiers versionnés (/assets/*) sont mis en cache longtemps.
+/service-worker.js
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+/manifest.json
+  Cache-Control: no-cache
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

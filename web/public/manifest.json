@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "tsnx",
+  "short_name": "tsnx",
+  "description": "Suivi personnel sur 365 jours : habitudes, sport, lecture et la montagne de la progression.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone"],
+  "orientation": "portrait",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
+  "categories": ["health", "lifestyle", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Aujourd'hui", "short_name": "Aujourd'hui", "url": "./#/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Séance du jour", "short_name": "Séance", "url": "./#/sport/seance", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Lecture", "short_name": "Lecture", "url": "./#/lecture", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "screenshots/accueil.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Accueil : la journée en un coup d'œil" },
+    { "src": "screenshots/habitudes.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Habitudes et régularité" },
+    { "src": "screenshots/progres.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "La montagne de la progression" }
+  ]
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Petite icône de notification (monochrome) : la roche du logo tsnx, la neige en creux. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="1000"
+    android:viewportHeight="1000">
+  <group android:translateY="-150" android:scaleX="1" android:scaleY="1.15" android:pivotY="1000">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M 1000 716 L 893 626 L 810 656 L 580 391 L 370 598 L 214 501 L 0 713 L 0 794 L 220 586 L 314 617 L 244 711 L 219 670 L 204 788 L 164 739 L 0 1000 L 113 1000 L 554 480 L 564 585 L 476 714 L 485 787 L 556 675 L 557 812 L 662 898 L 484 1000 L 1000 1000 L 1000 900 L 875 795 L 827 870 L 827 714 L 884 684 L 1000 872Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M 455 1000 L 425 968 L 334 938 L 129 1000Z" />
+  </group>
+</vector>

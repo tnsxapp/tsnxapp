@@ -1,0 +1,10 @@
+node_modules/
+web/dist/
+android/**/bin/
+android/**/obj/
+android/signing/*.password
+android/signing/*.keystore
+release/
+*.log
+# Visuels d'inspiration fournis (maquettes de tiers) : gardés en local, jamais publiés
+design/references/

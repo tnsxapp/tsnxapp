@@ -1,0 +1,124 @@
+/* ——— Jetons de design tsnx ——— */
+
+:root {
+  --brand: #ff0f57;
+  --brand-ink: #ffffff;
+  --sport: #ff5a1f;
+  --reading: #9db2f7;
+  --reading-ink: #121214;
+  --success: #5ed36b;
+  --success-ink: #0d2a12;
+  --warning: #ffb020;
+  --danger: #ff4d4f;
+
+  --radius-xl: 28px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --pill: 999px;
+
+  --font: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 160ms;
+  --t: 240ms;
+  --t-slow: 420ms;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nav-h: 64px;
+  --page-max: 520px;
+}
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #09090b;
+  --surface: #17171a;
+  --surface-2: #222226;
+  --surface-3: #2c2c31;
+  --elevated: #1c1c20;
+  --inverse: #f7f6f3;
+  --inverse-text: #121214;
+  --inverse-text-2: rgba(18, 18, 20, 0.56);
+  --text: #ffffff;
+  --text-2: rgba(255, 255, 255, 0.64);
+  --text-3: rgba(255, 255, 255, 0.42);
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.14);
+  --overlay: rgba(0, 0, 0, 0.6);
+  --nav-bg: rgba(30, 30, 34, 0.86);
+  --shadow-card: none;
+  --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.5);
+  --heat-empty: #26262b;
+  --reading-card: #9db2f7;
+  --reading-card-ink: #121214;
+  --sport-card: #ff5a1f;
+  --sport-card-ink: #ffffff;
+  --focus: rgba(255, 15, 87, 0.55);
+  --brand-soft: rgba(255, 15, 87, 0.16);
+  --danger-soft: rgba(255, 77, 79, 0.14);
+  --success-soft: rgba(94, 211, 107, 0.16);
+
+  /* Montagne */
+  --mtn-sky-1: #0b0b12;
+  --mtn-sky-2: #1d0a14;
+  --mtn-back: rgba(255, 15, 87, 0.18);
+  --mtn-back-2: rgba(255, 15, 87, 0.1);
+  --mtn-snow: #f4f1f2;
+  --mtn-rock: #ff0f57;
+  --mtn-rock-shade: #d10a47;
+  --mtn-trail: rgba(18, 18, 20, 0.45);
+  --mtn-trail-done: #ffffff;
+  --mtn-star: rgba(255, 255, 255, 0.7);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f3f2ef;
+  --surface: #ffffff;
+  --surface-2: #ecebe7;
+  --surface-3: #e2e0db;
+  --elevated: #ffffff;
+  --inverse: #141416;
+  --inverse-text: #ffffff;
+  --inverse-text-2: rgba(255, 255, 255, 0.6);
+  --text: #121214;
+  --text-2: rgba(18, 18, 20, 0.62);
+  --text-3: rgba(18, 18, 20, 0.42);
+  --hairline: rgba(0, 0, 0, 0.07);
+  --hairline-strong: rgba(0, 0, 0, 0.12);
+  --overlay: rgba(20, 20, 22, 0.38);
+  --nav-bg: rgba(255, 255, 255, 0.9);
+  --shadow-card: 0 1px 2px rgba(18, 18, 20, 0.04), 0 8px 24px rgba(18, 18, 20, 0.05);
+  --shadow-float: 0 12px 36px rgba(18, 18, 20, 0.16);
+  --heat-empty: #eae8e4;
+  --reading-card: #a9bcf8;
+  --reading-card-ink: #121214;
+  --sport-card: #ff5a1f;
+  --sport-card-ink: #ffffff;
+  --focus: rgba(255, 15, 87, 0.45);
+  --brand-soft: rgba(255, 15, 87, 0.1);
+  --danger-soft: rgba(255, 77, 79, 0.1);
+  --success-soft: rgba(94, 211, 107, 0.16);
+
+  --mtn-sky-1: #ffffff;
+  --mtn-sky-2: #ffe1ea;
+  --mtn-back: rgba(255, 15, 87, 0.14);
+  --mtn-back-2: rgba(255, 15, 87, 0.08);
+  --mtn-snow: #ffffff;
+  --mtn-rock: #ff0f57;
+  --mtn-rock-shade: #e00c4c;
+  --mtn-trail: rgba(18, 18, 20, 0.4);
+  --mtn-trail-done: #121214;
+  --mtn-star: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 1ms;
+    --t: 1ms;
+    --t-slow: 1ms;
+  }
+}

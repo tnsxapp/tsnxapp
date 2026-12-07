@@ -1,0 +1,32 @@
+{
+  "name": "tsnx-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "tsnx — suivi personnel sur 365 jours (interface partagée PWA + Android)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "icons": "node scripts/make-icons.mjs",
+    "e2e": "node tests-e2e/e2e.cjs && node tests-e2e/native-contract.cjs",
+    "screenshots": "node scripts/make-screenshots.cjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@preact/signals": "^2.11.4",
+    "lucide-preact": "^1.88.0",
+    "preact": "^10.29.8"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^22.20.7",
+    "fake-indexeddb": "^6.2.9",
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}
