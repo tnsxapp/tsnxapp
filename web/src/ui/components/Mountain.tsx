@@ -3,6 +3,7 @@ import { CAMP_EVERY, SUMMIT_STEPS } from '../../core/types';
 import { LOGO_ROCK, LOGO_SILHOUETTE } from '../logo-data';
 import { settings } from '../../data/store';
 import { AvatarFigure } from './Avatar';
+import { avatarImage } from '../avatar3d/images';
 
 /**
  * La montagne de progression, dessinée à partir du logo tsnx.
@@ -251,7 +252,15 @@ export function Mountain({
       {/* Grimpeur : l'avatar, debout sur son palier */}
       <g transform={`translate(${cx} ${cy})`}>
         <ellipse class="climber__halo" rx={compact ? 14 : 10} ry={compact ? 5 : 3.6} fill="var(--brand)" opacity="0.55" />
-        <AvatarFigure cfg={avatar} scale={compact ? 0.95 : detailed ? 0.95 : 0.66} />
+        {(() => {
+          const sc = compact ? 0.95 : detailed ? 0.95 : 0.66;
+          const img = avatarImage.value;
+          if (!img) return <AvatarFigure cfg={avatar} scale={sc} />;
+          // Image 3D : les pieds sont à 90 % de la hauteur de l'image, le personnage en occupe ~79 %.
+          const h = 50 * sc;
+          const w = h * 0.8;
+          return <image href={img} x={-w / 2} y={-h * 0.9} width={w} height={h} preserveAspectRatio="xMidYMid meet" />;
+        })()}
         {!compact && label && (
           <g transform={`translate(0 ${detailed ? -50 : -37})`}>
             <rect x="-17" y="-11" width="34" height="20" rx="10" fill="#121214" />

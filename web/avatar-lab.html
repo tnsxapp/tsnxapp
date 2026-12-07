@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Laboratoire avatar 3D (développement uniquement)</title>
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; background: #ece6da; }
+      .row { display: flex; gap: 0; }
+      .cell { display: flex; flex-direction: column; align-items: center; }
+      .cell img { width: 300px; height: 375px; display: block; }
+      .dark { background: #121214; }
+    </style>
+  </head>
+  <body>
+    <div class="row" id="light"></div>
+    <div class="row dark" id="dark"></div>
+    <script type="module">
+      import { renderAvatar } from './src/ui/avatar3d/render.ts';
+      const configs = [
+        { gender: 'f', skin: 1, hair: 'long', outfit: '#6E7B4E' },
+        { gender: 'm', skin: 5, hair: 'short', outfit: '#FF5A1F' },
+        { gender: 'f', skin: 3, hair: 'bun', outfit: '#3D7BFF' },
+        { gender: 'm', skin: 2, hair: 'curly', outfit: '#8E9AAF' },
+        null,
+      ];
+      for (const id of ['light', 'dark']) {
+        const row = document.getElementById(id);
+        for (const c of configs) {
+          const img = new Image();
+          img.src = renderAvatar(c, { width: 600, height: 750 });
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          cell.appendChild(img);
+          row.appendChild(cell);
+        }
+      }
+      document.body.dataset.ready = '1';
+    </script>
+  </body>
+</html>

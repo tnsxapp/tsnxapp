@@ -7,14 +7,14 @@ Deux formats, une seule base de code :
 
 | Format | Pour quoi | Fichier |
 |---|---|---|
-| **Application Android (APK)** | Installation directe sur le téléphone, notifications programmées | `release/tsnx-1.1.0.apk` |
-| **PWA** | Installation depuis Chrome, fonctionne hors ligne | contenu de `web/dist/` (archive `release/tsnx-pwa-1.1.0.zip`) |
+| **Application Android (APK)** | Installation directe sur le téléphone, notifications programmées | `release/tsnx-1.2.0.apk` |
+| **PWA** | Installation depuis Chrome, fonctionne hors ligne | contenu de `web/dist/` (archive `release/tsnx-pwa-1.2.0.zip`) |
 
 ---
 
 ## 1. Installer l'APK sur Android
 
-1. Copie `tsnx-1.1.0.apk` sur le téléphone (Drive, câble USB, e-mail…).
+1. Copie `tsnx-1.2.0.apk` sur le téléphone (Drive, câble USB, e-mail…).
 2. Ouvre le fichier depuis l'app **Fichiers** : Android demande d'autoriser l'installation d'applications depuis cette source → **Autoriser**.
 3. Installe, puis ouvre **tsnx**. Au premier lancement, autorise les notifications si tu veux les rappels.
 
@@ -25,7 +25,7 @@ Deux formats, une seule base de code :
 
 Une PWA doit être servie en **HTTPS** pour être installable. Trois options gratuites :
 
-- **Netlify Drop** (le plus simple) : ouvre <https://app.netlify.com/drop> et dépose le dossier `web/dist` (ou le contenu de `tsnx-pwa-1.1.0.zip` décompressé). Tu obtiens une adresse `https://….netlify.app`.
+- **Netlify Drop** (le plus simple) : ouvre <https://app.netlify.com/drop> et dépose le dossier `web/dist` (ou le contenu de `tsnx-pwa-1.2.0.zip` décompressé). Tu obtiens une adresse `https://….netlify.app`.
 - **GitHub Pages** : pousse ce dépôt sur GitHub, puis *Settings → Pages → Source : GitHub Actions*. Le workflow `.github/workflows/pages.yml` teste, compile et publie automatiquement à chaque push.
 - **Cloudflare Pages** : projet « Direct Upload » avec le dossier `web/dist`.
 
@@ -51,7 +51,7 @@ Quand une nouvelle version est publiée, un bandeau « Nouvelle version disponib
 - **Sport** : tes deux séances sont préchargées et **alternent automatiquement** les jours de salle choisis. Exercices à cocher, pastilles de séries, anneau de progression, série, assiduité, calendrier, historique (figé : modifier un programme ne change pas le passé).
 - **Lecture** : à lire / en cours / terminés ; progression calculée depuis la page actuelle, statut et dates automatiques, notes, pages lues par semaine, fin estimée.
 - **Progrès** : la montagne (300 paliers, camps tous les 50), encouragements basés sur tes vraies données, régularité, séries, calendrier du programme (touche un jour pour le corriger), graphiques. **Touche la montagne** pour l'ouvrir en plein écran : camps et dates d'arrivée, rythme nécessaire, 7 derniers jours, altitude symbolique.
-- **Avatar** : le grimpeur est ton avatar, style figurine (silhouette, couleur de peau, coiffure, couleur de la tenue), à régler dans Réglages ou depuis la montagne. Tant qu'il n'est pas personnalisé, il porte un casque neutre.
+- **Avatar 3D** : le grimpeur est ton avatar, rendu en vraie 3D (style figurine mate) avec 5 réglages : silhouette, couleur de peau, coiffure, couleur des cheveux et couleur de la tenue. À régler dans Réglages ou depuis la montagne. Tant qu'il n'est pas personnalisé, il porte un casque neutre. Le moteur 3D (three.js) n'est chargé qu'à la demande ; l'image est mémorisée et s'affiche instantanément ensuite. Sans WebGL, un dessin vectoriel prend le relais.
 - **Appuis longs** : maintenir une case du calendrier = corriger ce jour ; une carte d'habitude = ses options ; « Saisir » = reprendre la dernière valeur ; une to-do = ses options ; la coche d'un exercice = tout le groupe. Liste complète dans Réglages → Gestes.
 - **To-do** : aujourd'hui, demain, une date, ou « Plus tard » ; heure de rappel optionnelle ; glisser à droite = fait, à gauche = demain ; une to-do non faite passe « En retard », jamais effacée.
 
@@ -70,6 +70,7 @@ tsnx/
 │   └── tests-e2e/        Tests de bout en bout (Playwright) + contrat du pont natif
 ├── android/Tsnx.App/     Application .NET MAUI (HybridWebView + code natif Android)
 ├── android/signing/      Clé de signature de l'APK (ne pas publier)
+├── web/avatar-lab.html   Page de développement : rendu des variantes de l'avatar 3D (npm run dev)
 ├── scripts/build-android.sh
 └── docs/CONCEPTION.md
 ```
@@ -107,7 +108,7 @@ ANDROID_HOME=~/Android/Sdk ./scripts/build-android.sh
 ## 6. Tests réalisés
 
 - **52 tests unitaires** : dates locales (années bissextiles, heure d'été/hiver), planification et versions des habitudes, cibles (heures après minuit, durée de sommeil), séries, journées parfaites, montagne et rythme, alternance des séances, lecture, to-do, persistance IndexedDB, export → import, suppressions annulables, mise en page du calendrier par blocs de 6 semaines, dates d'arrivée aux camps.
-- **23 vérifications de bout en bout** dans Chromium : premier lancement, calendrier (jour 1 en haut à gauche, jour 42 en bas à droite, jour 43 en haut à gauche du bloc suivant), appuis longs (case, carte, « Saisir », to-do, groupe d'exercices), montagne plein écran et avatar, validation d'habitudes, sommeil, séance complète, montée de la montagne + célébration, décocher/recocher, fiche d'habitude, création d'habitude personnalisée, lecture, to-do, **rechargement**, **passage de minuit**, correction d'un jour passé, **export/import**, **hors ligne**, **installabilité PWA** (critères Chrome), zéro erreur JavaScript.
+- **23 vérifications de bout en bout** dans Chromium : premier lancement, calendrier (jour 1 en haut à gauche, jour 42 en bas à droite, jour 43 en haut à gauche du bloc suivant), appuis longs (case, carte, « Saisir », to-do, groupe d'exercices), montagne plein écran et avatar 3D (rendu WebGL vérifié, image mémorisée), validation d'habitudes, sommeil, séance complète, montée de la montagne + célébration, décocher/recocher, fiche d'habitude, création d'habitude personnalisée, lecture, to-do, **rechargement**, **passage de minuit**, correction d'un jour passé, **export/import**, **hors ligne**, **installabilité PWA** (critères Chrome), zéro erreur JavaScript.
 - **Mise à jour de la PWA** : nouvelle version détectée, bandeau, bascule, ancien cache supprimé, données conservées.
 - **7 vérifications du contrat Android** (interface servie comme dans l'APK, pont natif simulé) : détection Android, barres système, copie native, rappels programmés, export par partage, bouton Retour, restauration après réinstallation.
 - **APK** : compilé en Release (ARM64, élagué, AOT), signature v2/v3 vérifiée (`apksigner verify`), manifeste contrôlé (`aapt2`) : `com.tsnx.app` 1.0.0, Android 7.0+ (API 24), cible API 36, permissions, récepteurs de rappels, interface embarquée, icône adaptative.

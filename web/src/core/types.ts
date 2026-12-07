@@ -163,6 +163,8 @@ export interface AvatarConfig {
   skin: number; // index dans SKIN_TONES
   hair: AvatarHair;
   outfit: string; // couleur de la tenue
+  /** Couleur des cheveux (absente dans les réglages enregistrés avant la 1.2 : brun foncé) */
+  hairColor?: string;
 }
 
 export interface Settings extends Meta {

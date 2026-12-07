@@ -1,7 +1,7 @@
 {
   "name": "tsnx-web",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "description": "tsnx — suivi personnel sur 365 jours (interface partagée PWA + Android)",
   "scripts": {
@@ -18,11 +18,13 @@
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@preact/signals": "^2.11.4",
     "lucide-preact": "^1.88.0",
-    "preact": "^10.29.8"
+    "preact": "^10.29.8",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",
     "@types/node": "^22.20.7",
+    "@types/three": "^0.187.0",
     "fake-indexeddb": "^6.2.9",
     "sharp": "^0.35.6",
     "typescript": "^5.9.3",

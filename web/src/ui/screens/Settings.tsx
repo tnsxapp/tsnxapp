@@ -26,7 +26,7 @@ import { goBack, openSheet } from '../router';
 import { ConfirmSheet } from '../components/Sheet';
 import { DayChips, Field, Segmented, Switch } from '../components/basics';
 import { silenceCurrentMilestones } from '../components/Celebration';
-import { AvatarEditor, AvatarPreview } from '../components/Avatar';
+import { AvatarEditor, SavedAvatarPreview } from '../components/Avatar';
 import { toast } from '../toast';
 
 declare const __APP_VERSION__: string;
@@ -187,12 +187,12 @@ export function SettingsScreen() {
           </div>
           <div class="card row">
             <div class="avatar-stage" style={{ padding: 4, width: 92, flexShrink: 0 }}>
-              <AvatarPreview cfg={s.avatar} size={84} />
+              <SavedAvatarPreview size={84} />
             </div>
             <div class="grow">
               <div style={{ fontWeight: 700 }}>{s.avatar ? 'Ton grimpeur sur la montagne' : 'Grimpeur neutre (casque)'}</div>
               <div class="muted small" style={{ margin: '2px 0 10px' }}>
-                Silhouette, couleur de peau, coiffure et tenue.
+                Silhouette, peau, coiffure, cheveux et tenue.
               </div>
               <button type="button" class="btn btn--sm btn--inverse" onClick={() => openSheet(() => <AvatarEditor />)}>
                 Personnaliser

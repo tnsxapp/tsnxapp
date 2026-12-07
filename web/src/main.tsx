@@ -10,6 +10,7 @@ import { startCelebrations } from './ui/components/Celebration';
 import { startReminders } from './platform/reminders';
 import { registerServiceWorker } from './platform/sw';
 import { nativeBridge } from './platform/native';
+import { startAvatarImages } from './ui/avatar3d/images';
 
 startTheme();
 startRouter();
@@ -20,6 +21,7 @@ void (async () => {
   await loadAll();
   startClock();
   startCelebrations();
+  startAvatarImages();
   startReminders();
   void registerServiceWorker();
 })();

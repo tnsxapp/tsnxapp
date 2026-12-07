@@ -31,7 +31,8 @@ async function check(name, fn) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  // WebGL logiciel (SwiftShader) : comme sur un téléphone, l'avatar est rendu en 3D.
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     locale: 'fr-FR',
@@ -345,11 +346,15 @@ async function check(name, fn) {
       await page.waitForSelector('.mtn-hero');
       assert.match(await page.textContent('.mtn-page'), /Camp de base[\s\S]*Camp 1 · palier 50/);
       await page.click('.mtn-hero >> text=Avatar');
+      await page.waitForSelector('.sheet .avatar-stage img', { timeout: 20000 }); // aperçu 3D
       await page.click('.sheet .segmented button:has-text("Homme")');
       await page.click('.hair-choice:has-text("Bouclée")');
+      await page.click('.sheet .swatch[aria-label="Roux"]');
       await page.click('.sheet >> text=Enregistrer');
       await page.waitForSelector('.toast:has-text("Avatar enregistré")');
       assert.equal(await page.locator('text=Crée ton avatar').count(), 0);
+      await page.waitForSelector('.mtn-hero image', { timeout: 20000 }); // grimpeur rendu en 3D
+      assert.ok(await page.evaluate(() => !!localStorage.getItem('tsnx-avatar-3d')), 'image 3D mémorisée');
       await shot('montagne-avatar');
       await page.click('[aria-label="Retour"]');
     });

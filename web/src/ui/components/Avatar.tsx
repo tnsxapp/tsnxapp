@@ -7,6 +7,8 @@ import { closeSheet } from '../router';
 import { Sheet } from './Sheet';
 import { Segmented } from './basics';
 import { toast } from '../toast';
+import { DEFAULT_HAIR_COLOR, HAIR_COLORS } from '../avatar3d/palette';
+import { avatarImage, useAvatarImage } from '../avatar3d/images';
 
 /**
  * Avatar du grimpeur, dessiné en vectoriel. Quatre réglages génériques seulement :
@@ -25,7 +27,7 @@ export const HAIR_STYLES: { key: AvatarHair; label: string }[] = [
   { key: 'bun', label: 'Chignon' },
 ];
 
-export const DEFAULT_AVATAR: AvatarConfig = { gender: 'f', skin: 1, hair: 'long', outfit: '#6E7B4E' };
+export const DEFAULT_AVATAR: AvatarConfig = { gender: 'f', skin: 1, hair: 'long', outfit: '#6E7B4E', hairColor: DEFAULT_HAIR_COLOR };
 
 // Style « figurine » : volumes simples, matière mate, ombrage doux venant du haut à gauche.
 const HAIR = ['#4B3830', '#2A1F1A'] as const;
@@ -153,7 +155,11 @@ export function AvatarFigure({ cfg, x = 0, y = 0, scale = 1 }: { cfg: AvatarConf
           <stop offset="1" stop-color={darken(skin, 0.12)} />
         </radialGradient>
         <Grad id={`${id}-top`} from={lighten(outfit, 0.16)} to={darken(outfit, 0.18)} />
-        <Grad id={`${id}-hair`} from={HAIR[0]} to={HAIR[1]} />
+        <Grad
+          id={`${id}-hair`}
+          from={cfg?.hairColor ? lighten(cfg.hairColor, 0.12) : HAIR[0]}
+          to={cfg?.hairColor ? darken(cfg.hairColor, 0.2) : HAIR[1]}
+        />
         <Grad id={`${id}-pants`} from={PANTS[0]} to={PANTS[1]} />
         <Grad id={`${id}-shoe`} from={SHOES[0]} to={SHOES[1]} diagonal={false} />
         <radialGradient id={`${id}-ground`}>
@@ -223,7 +229,7 @@ export function AvatarFigure({ cfg, x = 0, y = 0, scale = 1 }: { cfg: AvatarConf
         <circle cx="-2.3" cy="-28.2" r="1.2" fill={EYES} />
         <circle cx="2.3" cy="-28.2" r="1.2" fill={EYES} />
         {cfg ? (
-          <HairFront hair={cfg.hair} fill={u('hair')} line={darken(HAIR[1], 0.35)} />
+          <HairFront hair={cfg.hair} fill={u('hair')} line={darken(cfg.hairColor ?? HAIR[1], 0.35)} />
         ) : (
           <g>
             {/* Casque d'alpiniste neutre tant que l'avatar n'est pas personnalisé */}
@@ -237,12 +243,29 @@ export function AvatarFigure({ cfg, x = 0, y = 0, scale = 1 }: { cfg: AvatarConf
   );
 }
 
+/** Aperçu de l'avatar : rendu 3D (calculé à la demande), dessin vectoriel en secours. */
 export function AvatarPreview({ cfg, size = 96 }: { cfg: AvatarConfig | null; size?: number }) {
+  const url = useAvatarImage(cfg, 'body');
+  if (url) return <img src={url} width={size * 0.8} height={size} alt="" class="avatar-img" draggable={false} />;
   return (
     <svg width={size} height={size} viewBox="-20 -45 40 47" aria-hidden="true">
       <AvatarFigure cfg={cfg} />
     </svg>
   );
+}
+
+/** Aperçu de l'avatar enregistré (image mémorisée : instantané). */
+export function SavedAvatarPreview({ size = 96 }: { size?: number }) {
+  const url = avatarImage.value;
+  if (url) return <img src={url} width={size * 0.8} height={size} alt="" class="avatar-img" draggable={false} />;
+  return <AvatarPreview cfg={settings.value.avatar} size={size} />;
+}
+
+/** Vignette de coiffure : tête en 3D, dessin en secours. */
+function HairThumb({ cfg, hair }: { cfg: AvatarConfig; hair: AvatarHair }) {
+  const url = useAvatarImage({ ...cfg, hair }, 'head');
+  if (url) return <img src={url} width="56" height="56" alt="" class="avatar-img" draggable={false} />;
+  return <HeadPreview hair={hair} skin={SKIN_TONES[cfg.skin]} />;
 }
 
 /** Tête seule (vignettes de coiffure). */
@@ -300,7 +323,7 @@ export function AvatarEditor() {
     >
       <div class="form">
         <div class="avatar-stage">
-          <AvatarPreview cfg={cfg} size={150} />
+          <AvatarPreview cfg={cfg} size={240} />
         </div>
         <div class="field">
           <span class="field-label">Silhouette</span>
@@ -337,8 +360,27 @@ export function AvatarEditor() {
           <div class="hair-grid">
             {HAIR_STYLES.map((h) => (
               <button type="button" key={h.key} class="hair-choice" aria-pressed={cfg.hair === h.key} onClick={() => set({ hair: h.key })}>
-                <HeadPreview hair={h.key} skin={SKIN_TONES[cfg.skin]} />
+                <HairThumb cfg={cfg} hair={h.key} />
                 <span>{h.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label">Couleur des cheveux</span>
+          <div class="swatches">
+            {HAIR_COLORS.map((c) => (
+              <button
+                type="button"
+                key={c.hex}
+                class="swatch"
+                style={{ '--sw': c.hex, color: inkOn(c.hex) }}
+                aria-pressed={(cfg.hairColor ?? DEFAULT_HAIR_COLOR) === c.hex}
+                aria-label={c.name}
+                title={c.name}
+                onClick={() => set({ hairColor: c.hex })}
+              >
+                {(cfg.hairColor ?? DEFAULT_HAIR_COLOR) === c.hex && <Check size={18} strokeWidth={3} />}
               </button>
             ))}
           </div>
