@@ -1,7 +1,7 @@
 {
   "name": "tsnx-web",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "tsnx — suivi personnel sur 365 jours (interface partagée PWA + Android)",
   "scripts": {

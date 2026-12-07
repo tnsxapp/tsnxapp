@@ -911,39 +911,131 @@ button.list-item:active {
   font-weight: 600;
 }
 
-/* ——— Heatmap ——— */
-.heat {
+/* ——— Calendrier (habitudes, fiche, programme) ——— */
+.cal {
+  container-type: inline-size;
+  --g: 3px;
+  --r: 4px;
+}
+.cal--lg {
+  --g: 5px;
+  --r: 9px;
+}
+.cal__head,
+.cal__grid {
   display: grid;
-  grid-auto-flow: column;
-  gap: var(--heat-gap, 3px);
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--g);
 }
-.heat__cell {
-  width: var(--heat-size, 11px);
-  height: var(--heat-size, 11px);
-  border-radius: var(--heat-radius, 3px);
+.cal__head {
+  margin-bottom: 4px;
+  font-size: 9px;
+  font-weight: 750;
+  color: var(--text-3);
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+.cal--lg .cal__head {
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+/* Encart de 6 semaines : hauteur calculée depuis la largeur (cases carrées). */
+.cal__viewport {
+  height: calc(6 * ((100cqw - 6 * var(--g)) / 7) + 5 * var(--g));
+  overflow-y: auto;
+  overscroll-behavior-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.cal__viewport::-webkit-scrollbar {
+  display: none;
+}
+.cal__cell {
+  aspect-ratio: 1;
+  border-radius: var(--r);
   background: var(--c-h0, var(--heat-empty));
-  transition: background-color var(--t) var(--ease);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color var(--t) var(--ease),
+    transform var(--t-fast) var(--ease);
+  min-width: 0;
 }
-.heat__cell[data-l='1'] {
+.cal__cell[data-snap] {
+  scroll-snap-align: start;
+}
+.cal__cell[data-l='1'] {
   background: var(--c-h1);
 }
-.heat__cell[data-l='2'] {
+.cal__cell[data-l='2'] {
   background: var(--c-h2);
 }
-.heat__cell[data-l='3'] {
+.cal__cell[data-l='3'] {
   background: var(--c-h3);
 }
-.heat__cell[data-l='4'] {
+.cal__cell[data-l='4'] {
   background: var(--c-h4);
 }
-.heat__cell[data-off] {
+/* Jours à venir et jours hors suivi : grisés */
+.cal__cell[data-state='future'],
+.cal__cell[data-state='off'] {
   opacity: 0.35;
 }
-.heat__cell[data-future] {
-  background: transparent;
+.cal__cell[data-state='blank'] {
+  visibility: hidden;
 }
-.heat__cell[data-today] {
-  box-shadow: 0 0 0 1.5px var(--c-accent, var(--text));
+.cal__cell[data-today] {
+  outline: 1.5px solid var(--text);
+  outline-offset: -1.5px;
+}
+.cal__cell[role='button'] {
+  cursor: pointer;
+}
+.cal__cell.is-pressing {
+  transform: scale(0.82);
+  transition-duration: 450ms;
+}
+.cal__num {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--text-2);
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.cal__cell[data-l='3'] .cal__num,
+.cal__cell[data-l='4'] .cal__num {
+  color: var(--c-ink);
+}
+.cal__cell[data-today] .cal__num {
+  color: var(--text);
+  font-weight: 800;
+}
+.cal__swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--c-h0, var(--heat-empty));
+  display: inline-block;
+}
+.cal__swatch[data-l='1'] {
+  background: var(--c-h1);
+}
+.cal__swatch[data-l='2'] {
+  background: var(--c-h2);
+}
+.cal__swatch[data-l='3'] {
+  background: var(--c-h3);
+}
+.cal__swatch[data-l='4'] {
+  background: var(--c-h4);
+}
+.cal__swatch[data-state='future'] {
+  opacity: 0.35;
 }
 
 /* ——— Habitudes ——— */
@@ -988,24 +1080,6 @@ button.list-item:active {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.habit-card .heat {
-  --heat-size: calc((100% - 27px) / 10);
-  justify-content: center;
-}
-.habit-card__grid {
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  grid-template-rows: repeat(7, auto);
-  grid-auto-flow: column;
-  gap: 3px;
-  padding: 0 2px;
-}
-.habit-card__grid .heat__cell {
-  width: auto;
-  height: auto;
-  aspect-ratio: 1;
-  border-radius: 3.5px;
 }
 .habit-card__btn {
   height: 50px;
@@ -1673,23 +1747,6 @@ button.list-item:active {
 }
 
 /* Calendrier annuel / mensuel */
-.year {
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin: 0 -4px;
-  padding: 2px 4px 4px;
-}
-.year::-webkit-scrollbar {
-  display: none;
-}
-.year .heat {
-  --heat-size: 12px;
-  --heat-gap: 3px;
-  grid-template-rows: repeat(7, var(--heat-size));
-}
-.year .heat__cell {
-  cursor: pointer;
-}
 .legend {
   display: flex;
   align-items: center;
@@ -1699,11 +1756,6 @@ button.list-item:active {
   font-weight: 600;
   margin-top: 10px;
   flex-wrap: wrap;
-}
-.legend .heat__cell {
-  width: 11px;
-  height: 11px;
-  border-radius: 3px;
 }
 .month {
   display: grid;
@@ -2338,4 +2390,198 @@ button.list-item:active {
   .page {
     padding-top: calc(var(--safe-top) + 28px);
   }
+}
+
+/* ——— Appui long ——— */
+.long-pressable {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.long-pressable.is-pressing {
+  transform: scale(0.96);
+  transition: transform 450ms var(--ease);
+}
+.gesture-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 12px 12px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.45;
+  margin-bottom: 14px;
+}
+.gesture-tip b {
+  color: var(--text);
+}
+
+/* ——— Montagne plein écran ——— */
+.mtn-page {
+  min-height: 100dvh;
+  animation: page-in var(--t) var(--ease-out);
+}
+.mtn-hero {
+  position: relative;
+  height: min(66dvh, 640px);
+  background: var(--mtn-sky-1);
+  overflow: hidden;
+}
+.mtn-hero svg.mountain {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.mtn-hero__top {
+  position: absolute;
+  top: calc(var(--safe-top) + 12px);
+  left: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.mtn-hero__bottom {
+  position: absolute;
+  left: 14px;
+  top: calc(var(--safe-top) + 68px);
+  padding: 10px 16px 12px;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.mtn-hero__meta {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-2);
+  margin-top: 4px;
+}
+.mtn-body {
+  padding-top: 16px;
+}
+.mountain-card--link {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease);
+}
+.mountain-card--link:active {
+  transform: scale(0.985);
+}
+.mountain__expand {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--text);
+}
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  padding: 14px 12px;
+}
+.week-strip__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.week-strip__dot,
+.week-strip__mini {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--hairline-strong);
+  color: var(--text-3);
+}
+.week-strip__mini {
+  width: 12px;
+  height: 12px;
+  border-width: 1.5px;
+  display: inline-block;
+}
+[data-state='perfect'] > .week-strip__dot,
+.week-strip__mini[data-state='perfect'] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+[data-state='today'] > .week-strip__dot {
+  border-style: dashed;
+  border-color: var(--text-2);
+}
+[data-state='neutral'] > .week-strip__dot,
+.week-strip__mini[data-state='neutral'] {
+  border-style: dashed;
+}
+.week-strip__label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+.camp-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.camp-dot.is-on {
+  background: var(--brand);
+  color: #fff;
+}
+
+/* ——— Avatar ——— */
+.avatar-stage {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 4px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, var(--mtn-sky-1), var(--mtn-sky-2));
+}
+.hair-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.hair-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  border: 2px solid transparent;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text-2);
+}
+.hair-choice[aria-pressed='true'] {
+  border-color: var(--brand);
+  color: var(--text);
 }

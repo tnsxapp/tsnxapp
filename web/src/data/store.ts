@@ -503,6 +503,19 @@ export function setSetsDone(date: ISODate, exerciseId: string, n: number) {
   saveSession({ ...s, sets, done });
 }
 
+/** Valider (ou annuler) d'un coup tous les exercices d'un groupe (appui long sur une coche). */
+export function setGroupDone(date: ISODate, groupId: string, value: boolean) {
+  const s = ensureSession(date);
+  if (!s) return;
+  const g = s.groups.find((x) => x.id === groupId);
+  if (!g) return;
+  const ids = g.exercises.map((e) => e.id);
+  const done = value ? [...new Set([...s.done, ...ids])] : s.done.filter((id) => !ids.includes(id));
+  const sets = { ...s.sets };
+  for (const e of g.exercises) if (setCount(e.spec)) sets[e.id] = value ? setCount(e.spec) : 0;
+  saveSession({ ...s, done, sets });
+}
+
 /** Changer la séance du jour (efface les coches de la séance en cours, après confirmation dans l'UI). */
 export function switchSessionProgram(date: ISODate, programId: string) {
   const p = programs.value.find((x) => x.id === programId);

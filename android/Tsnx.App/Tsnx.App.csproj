@@ -19,8 +19,8 @@
 
     <ApplicationTitle>tsnx</ApplicationTitle>
     <ApplicationId>com.tsnx.app</ApplicationId>
-    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
 
     <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
     <!-- Téléphones actuels (ARM 64 bits). Un seul RID : nécessaire pour l'élagage sur hôte Linux. -->

@@ -10,6 +10,7 @@ import { Sheet } from '../components/Sheet';
 import { Empty, Field, Segmented } from '../components/basics';
 import { ColorPicker } from '../components/Pickers';
 import { toast } from '../toast';
+import { LONG_PRESS_MS } from '../gestures';
 
 // ——— Éditeur ———
 
@@ -136,18 +137,75 @@ function TodoEditor({ todo, preset }: { todo?: Todo; preset: ISODate | null }) {
   );
 }
 
-// ——— Ligne (glisser à droite = fait, à gauche = demain) ———
+// ——— Options (appui long) ———
+
+export function openTodoActions(todo: Todo) {
+  const t = today.value;
+  const act = (fn: () => void) => () => {
+    closeSheet();
+    fn();
+  };
+  openSheet(() => (
+    <Sheet title={todo.title}>
+      <div class="list">
+        <button type="button" class="list-item" onClick={act(() => setTimeout(() => openTodoEditor(todo), 260))}>
+          <span class="list-item__title">Modifier</span>
+        </button>
+        <button type="button" class="list-item" onClick={act(() => toggleTodo(todo.id))}>
+          <span class="list-item__title">{todo.done ? 'Rouvrir' : 'Marquer comme faite'}</span>
+        </button>
+        {todo.date !== t && (
+          <button type="button" class="list-item" onClick={act(() => (postponeTodo(todo.id, t), toast("Déplacée à aujourd'hui")))}>
+            <span class="list-item__title">Aujourd'hui</span>
+          </button>
+        )}
+        <button type="button" class="list-item" onClick={act(() => (postponeTodo(todo.id, addDays(t, 1)), toast('Reportée à demain')))}>
+          <span class="list-item__title">Demain</span>
+        </button>
+        <button type="button" class="list-item" onClick={act(() => setTimeout(() => openTodoEditor(todo), 260))}>
+          <span class="list-item__title">Choisir une date…</span>
+        </button>
+        {todo.date !== null && (
+          <button type="button" class="list-item" onClick={act(() => (postponeTodo(todo.id, null), toast('Déplacée dans « Plus tard »')))}>
+            <span class="list-item__title">Plus tard (sans date)</span>
+          </button>
+        )}
+        <button type="button" class="list-item" style={{ color: 'var(--danger)' }} onClick={act(() => deleteTodo(todo.id))}>
+          <span class="list-item__title">Supprimer</span>
+        </button>
+      </div>
+    </Sheet>
+  ));
+}
+
+// ——— Ligne (glisser à droite = fait, à gauche = demain, appui long = options) ———
 
 export function TodoRow({ todo }: { todo: Todo }) {
   const t = today.value;
   const row = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; y: number; dx: number; locked: boolean | null } | null>(null);
+  const drag = useRef<{ x: number; y: number; dx: number; locked: boolean | null; long: boolean } | null>(null);
+  const longTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [dx, setDx] = useState(0);
   const late = !!todo.date && todo.date < t && !todo.done;
 
   const onDown = (e: PointerEvent) => {
     if ((e.target as HTMLElement).closest('button')) return;
-    drag.current = { x: e.clientX, y: e.clientY, dx: 0, locked: null };
+    drag.current = { x: e.clientX, y: e.clientY, dx: 0, locked: null, long: false };
+    // Appui long : options de la to-do (annulé dès que le doigt glisse).
+    clearTimeout(longTimer.current);
+    row.current?.classList.add('is-pressing');
+    longTimer.current = setTimeout(() => {
+      const d = drag.current;
+      row.current?.classList.remove('is-pressing');
+      if (!d || d.locked !== null) return;
+      d.long = true;
+      if (navigator.vibrate) navigator.vibrate(18);
+      openTodoActions(todo);
+    }, LONG_PRESS_MS);
+  };
+  const stopLong = () => {
+    clearTimeout(longTimer.current);
+    row.current?.classList.remove('is-pressing');
   };
   const onMove = (e: PointerEvent) => {
     const d = drag.current;
@@ -155,6 +213,7 @@ export function TodoRow({ todo }: { todo: Todo }) {
     const mx = e.clientX - d.x;
     const my = e.clientY - d.y;
     if (d.locked === null && Math.hypot(mx, my) > 8) {
+      stopLong();
       d.locked = Math.abs(mx) > Math.abs(my);
       if (d.locked) row.current?.setPointerCapture(e.pointerId);
     }
@@ -163,9 +222,10 @@ export function TodoRow({ todo }: { todo: Todo }) {
     setDx(d.dx);
   };
   const onUp = () => {
+    stopLong();
     const d = drag.current;
     drag.current = null;
-    if (!d) return;
+    if (!d || d.long) return;
     if (d.locked === null) {
       openTodoEditor(todo);
       return;
@@ -191,7 +251,9 @@ export function TodoRow({ todo }: { todo: Todo }) {
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
+        onContextMenu={(e) => e.preventDefault()}
         onPointerCancel={() => {
+          stopLong();
           drag.current = null;
           setDx(0);
         }}

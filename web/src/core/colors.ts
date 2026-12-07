@@ -27,6 +27,7 @@ export const PALETTE: PaletteColor[] = [
   { name: 'Violet', hex: '#8B6CF6' },
   { name: 'Magenta', hex: '#E048D6' },
   { name: 'Ardoise', hex: '#8E9AAF' },
+  { name: 'Kaki', hex: '#6E7B4E' },
 ];
 
 export function normalizeHex(hex: string): string | null {

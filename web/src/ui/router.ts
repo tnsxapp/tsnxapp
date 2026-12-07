@@ -7,12 +7,12 @@ import type { VNode } from 'preact';
  * puis revient à l'onglet Accueil, puis quitte l'application.
  */
 
-export type Route = '/' | '/habitudes' | '/sport' | '/sport/seance' | '/lecture' | '/progres' | '/todo' | '/reglages';
+export type Route = '/' | '/habitudes' | '/sport' | '/sport/seance' | '/lecture' | '/progres' | '/montagne' | '/todo' | '/reglages';
 export const TABS: Route[] = ['/', '/habitudes', '/sport', '/lecture', '/progres'];
 
 function parse(): Route {
   const h = location.hash.replace(/^#/, '') || '/';
-  const known: Route[] = ['/', '/habitudes', '/sport', '/sport/seance', '/lecture', '/progres', '/todo', '/reglages'];
+  const known: Route[] = ['/', '/habitudes', '/sport', '/sport/seance', '/lecture', '/progres', '/montagne', '/todo', '/reglages'];
   return (known.includes(h as Route) ? h : '/') as Route;
 }
 

@@ -100,6 +100,8 @@ export function defaultSettings(today: ISODate): Settings {
     celebrated: [],
     reminders: { dailyEnabled: false, dailyTime: '21:00' },
     lastExportAt: null,
+    avatar: null,
+    tips: [],
   };
 }
 

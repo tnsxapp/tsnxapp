@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { ArrowLeft, Bell, Download, HardDrive, RotateCcw, ShieldCheck, Trash, Upload } from 'lucide-preact';
+import { ArrowLeft, Bell, Download, Hand, HardDrive, RotateCcw, ShieldCheck, Trash, Upload } from 'lucide-preact';
 import { addDays, formatFull, formatShortYear, isISODate, todayISO } from '../../core/dates';
 import { PROGRAM_LENGTH } from '../../core/types';
 import type { BackupRecord } from '../../data/backup';
@@ -26,6 +26,7 @@ import { goBack, openSheet } from '../router';
 import { ConfirmSheet } from '../components/Sheet';
 import { DayChips, Field, Segmented, Switch } from '../components/basics';
 import { silenceCurrentMilestones } from '../components/Celebration';
+import { AvatarEditor, AvatarPreview } from '../components/Avatar';
 import { toast } from '../toast';
 
 declare const __APP_VERSION__: string;
@@ -182,6 +183,26 @@ export function SettingsScreen() {
 
         <section class="section">
           <div class="section-head">
+            <h2>Avatar du grimpeur</h2>
+          </div>
+          <div class="card row">
+            <div class="avatar-stage" style={{ padding: 4, width: 92, flexShrink: 0 }}>
+              <AvatarPreview cfg={s.avatar} size={84} />
+            </div>
+            <div class="grow">
+              <div style={{ fontWeight: 700 }}>{s.avatar ? 'Ton grimpeur sur la montagne' : 'Grimpeur neutre (casque)'}</div>
+              <div class="muted small" style={{ margin: '2px 0 10px' }}>
+                Silhouette, couleur de peau, coiffure et tenue.
+              </div>
+              <button type="button" class="btn btn--sm btn--inverse" onClick={() => openSheet(() => <AvatarEditor />)}>
+                Personnaliser
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
             <h2>Programme de 365 jours</h2>
           </div>
           <div class="card form">
@@ -248,6 +269,30 @@ export function SettingsScreen() {
                 l'ouverture. L'application Android envoie, elle, de vraies notifications programmées.
               </div>
             )}
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h2>Gestes</h2>
+          </div>
+          <div class="card" style={{ padding: '6px 16px' }}>
+            {[
+              ['Maintenir une case du calendrier', 'corriger ce jour-là (valider, annuler ou saisir)'],
+              ["Maintenir une carte d'habitude", 'options : fiche, modifier, archiver, supprimer'],
+              ['Maintenir « Saisir »', 'reprendre ta dernière valeur (ou la cible)'],
+              ['Maintenir une to-do', 'options : demain, plus tard, date, supprimer'],
+              ["Maintenir la coche d'un exercice", 'valider ou annuler tout le groupe'],
+              ['Glisser une to-do', 'à droite : faite · à gauche : demain'],
+            ].map(([g, a]) => (
+              <div class="kv" key={g} style={{ alignItems: 'flex-start' }}>
+                <span class="row" style={{ gap: 8, alignItems: 'flex-start' }}>
+                  <Hand size={15} style={{ marginTop: 2, flexShrink: 0 }} />
+                  {g}
+                </span>
+                <span style={{ fontWeight: 600, color: 'var(--text-2)', maxWidth: '52%' }}>{a}</span>
+              </div>
+            ))}
           </div>
         </section>
 

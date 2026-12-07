@@ -1,4 +1,4 @@
-import { Flag, Flame, MountainSnow, Sparkles, Sunrise } from 'lucide-preact';
+import { Flag, Flame, Maximize2, MountainSnow, Sparkles, Sunrise } from 'lucide-preact';
 import { CAMP_NAMES, dayStatus } from '../../core/day';
 import { addDays, capitalize, formatFull, formatShort, formatShortYear } from '../../core/dates';
 import { encouragement, paceMessage } from '../../core/encouragement';
@@ -21,12 +21,12 @@ import {
   yesterdayStatus,
 } from '../../data/store';
 import { HabitIcon } from '../icons';
-import { openSheet } from '../router';
+import { navigate, openSheet } from '../router';
 import { cv } from '../theme';
 import { Bar, PageHead, Stat, pct } from '../components/basics';
 import { Sheet } from '../components/Sheet';
 import { BarChart } from '../components/Charts';
-import { HeatLegend, YearHeatmap } from '../components/Heatmaps';
+import { Calendar, HeatLegend, programCell } from '../components/Heatmaps';
 import { Mountain } from '../components/Mountain';
 import { logHabit } from './HabitSheets';
 import { openSessionDetail } from './Sport';
@@ -58,8 +58,16 @@ export function ProgressScreen() {
     <main class="page">
       <PageHead title="Progrès" />
 
-      <div class="mountain-card">
+      <button
+        type="button"
+        class="mountain-card mountain-card--link"
+        aria-label="Agrandir la montagne"
+        onClick={() => navigate('/montagne')}
+      >
         <Mountain steps={m.steps} />
+        <span class="mountain__expand" aria-hidden="true">
+          <Maximize2 size={17} strokeWidth={2.4} />
+        </span>
         <div class="mountain__overlay">
           <div>
             <div class="mountain__step">
@@ -72,7 +80,7 @@ export function ProgressScreen() {
           </div>
           <div class="mountain__camp">{m.reached ? 'Sommet' : m.steps === 0 ? 'Camp de base' : camp}</div>
         </div>
-      </div>
+      </button>
 
       <div class={`card encourage${enc.tone === 'success' ? ' encourage--success' : ''}`} style={{ marginTop: 12 }}>
         <div class="encourage__icon">
@@ -134,11 +142,19 @@ export function ProgressScreen() {
 
       <section class="section">
         <div class="section-head">
-          <h2>L'année</h2>
+          <h2>Calendrier</h2>
           <span class="faint small">Touche un jour pour le voir ou le corriger</span>
         </div>
         <div class="card" style={cv('#FF0F57')}>
-          <YearHeatmap start={p.start} end={p.end} today={t} days={byDate} onSelect={(d) => openDaySheet(d)} />
+          <Calendar
+            start={p.start}
+            end={p.end}
+            today={t}
+            cell={programCell(byDate, t, p.start, p.end)}
+            numbers
+            label="Calendrier du programme"
+            onTap={(d) => (d <= t ? openDaySheet(d) : undefined)}
+          />
           <HeatLegend />
         </div>
       </section>

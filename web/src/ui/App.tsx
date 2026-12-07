@@ -15,6 +15,7 @@ import { HabitsScreen } from './screens/Habits';
 import { SessionScreen, SportScreen } from './screens/Sport';
 import { ReadingScreen } from './screens/Reading';
 import { ProgressScreen } from './screens/Progress';
+import { MountainScreen } from './screens/MountainScreen';
 import { TodosScreen } from './screens/Todos';
 import { SettingsScreen } from './screens/Settings';
 import { Onboarding } from './screens/Onboarding';
@@ -61,6 +62,8 @@ function Screen() {
       return <ReadingScreen />;
     case '/progres':
       return <ProgressScreen />;
+    case '/montagne':
+      return <MountainScreen />;
     case '/todo':
       return <TodosScreen />;
     case '/reglages':

@@ -110,7 +110,13 @@ function Flame({ x, scale, color, opacity, core = true }: { x: string; scale: nu
         d="M52 2 C62 30 92 44 88 82 C85 112 66 128 48 128 C22 128 8 108 10 84 C12 62 28 54 30 32 C40 46 42 58 44 66 C52 50 58 28 52 2Z"
         fill={color}
       />
-      {core && <path d="M50 70 C58 84 68 92 64 108 C61 120 54 124 47 124 C36 124 30 114 32 104 C34 94 44 90 50 70Z" fill="#ffb020" opacity="0.85" />}
+      {core && (
+        <path
+          d="M50 70 C58 84 68 92 64 108 C61 120 54 124 47 124 C36 124 30 114 32 104 C34 94 44 90 50 70Z"
+          fill="#ffb020"
+          opacity="0.85"
+        />
+      )}
     </svg>
   );
 }

@@ -155,6 +155,16 @@ export interface GymDaysVersion {
 
 export type ThemePref = 'auto' | 'light' | 'dark';
 
+/** Avatar du grimpeur : 4 réglages génériques, rien de plus. */
+export type AvatarGender = 'f' | 'm';
+export type AvatarHair = 'short' | 'buzz' | 'curly' | 'long' | 'ponytail' | 'bun';
+export interface AvatarConfig {
+  gender: AvatarGender;
+  skin: number; // index dans SKIN_TONES
+  hair: AvatarHair;
+  outfit: string; // couleur de la tenue
+}
+
 export interface Settings extends Meta {
   name: string;
   startDate: ISODate;
@@ -165,6 +175,10 @@ export interface Settings extends Meta {
   celebrated: string[];
   reminders: { dailyEnabled: boolean; dailyTime: HHMM };
   lastExportAt: string | null;
+  /** null = grimpeur neutre (casque) tant que l'avatar n'est pas personnalisé */
+  avatar: AvatarConfig | null;
+  /** Astuces déjà fermées (ex. rappel des appuis longs) */
+  tips: string[];
 }
 
 export interface DataSet {

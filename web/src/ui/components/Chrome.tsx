@@ -14,7 +14,7 @@ const ITEMS: { to: Route; label: string; Icon: typeof House }[] = [
 export function BottomNav() {
   const r = route.value;
   const active = r === '/sport/seance' ? '/sport' : r;
-  if (r === '/todo' || r === '/reglages' || r === '/sport/seance') return null;
+  if (r === '/todo' || r === '/reglages' || r === '/sport/seance' || r === '/montagne') return null;
   return (
     <nav class="nav" aria-label="Navigation principale">
       {ITEMS.map(({ to, label, Icon }) => (

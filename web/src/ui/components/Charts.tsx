@@ -55,7 +55,9 @@ export function BarChart({
   const slot = plotW / Math.max(1, data.length);
   const bw = Math.min(24, slot * 0.62);
   // Graduations : 0, milieu, max — sans doublon une fois arrondies (petites valeurs entières).
-  const ticks = [0, top / 2, top].filter((t, i, a) => a.findIndex((u) => format(Math.round(u * 10) / 10) === format(Math.round(t * 10) / 10)) === i);
+  const ticks = [0, top / 2, top].filter(
+    (t, i, a) => a.findIndex((u) => format(Math.round(u * 10) / 10) === format(Math.round(t * 10) / 10)) === i,
+  );
   const shown = sel ?? data.length - 1;
   const cur = data[shown];
   const labelEvery = Math.ceil(data.length / 6);

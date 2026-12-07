@@ -46,6 +46,24 @@ async function check(name, fn) {
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && !/favicon/.test(m.text()) && errors.push(m.text()));
   const shot = (n) => page.screenshot({ path: path.join(SHOTS, `${String(step).padStart(2, '0')}-${n}.png`) });
+  const longPress = async (loc) => {
+    const box = await loc.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await context.clock.runFor(650);
+    await page.mouse.up();
+  };
+  /** Ligne et colonne visibles (dans l'encart de 6 semaines) de la case du jour. */
+  const todayCellPosition = (card) =>
+    page.locator(card).evaluate((el) => {
+      const vp = el.querySelector('.cal__viewport');
+      const cell = el.querySelector('.cal__cell[data-today]');
+      const a = vp.getBoundingClientRect();
+      const b = cell.getBoundingClientRect();
+      const size = b.width;
+      const pitch = (a.width - size) / 6;
+      return { row: Math.round((b.top - a.top) / pitch) + 0, col: Math.round((b.left - a.left) / pitch) + 0 }; // + 0 : évite -0
+    });
 
   try {
     await check('Premier lancement : accueil et réglages initiaux', async () => {
@@ -108,6 +126,10 @@ async function check(name, fn) {
       const ex = page.locator('.ex', { hasText: 'Chest flies' });
       for (let i = 0; i < 4; i++) await ex.locator('.sets button').nth(i).click();
       assert.equal(await ex.getAttribute('class'), 'ex is-done');
+      // appui long sur une coche : tout le groupe Cardio d'un coup
+      await longPress(page.locator('.ex', { hasText: 'Corde à sauter' }).locator('.ex__check'));
+      await page.waitForSelector('.toast:has-text("Cardio : 3 exercices validés")');
+      assert.match(await page.textContent('.ex-group:has-text("Cardio") .ex-group__title'), /3\/3/);
       while ((await checks.count()) > 0) await checks.first().click();
       assert.match(await page.textContent('.session-hero'), /10 sur 10/);
       assert.match(await page.textContent('.session-hero'), /Séance terminée/);
@@ -147,6 +169,25 @@ async function check(name, fn) {
       await page.goBack(); // le bouton Retour ferme la feuille
       await page.waitForSelector('.sheet', { state: 'detached' });
       assert.match(page.url(), /#\/habitudes$/);
+    });
+
+    await check('Calendrier : jour 1 en haut à gauche, jours à venir grisés', async () => {
+      const pos = await todayCellPosition('.habit-card:has-text("Jeûne")');
+      assert.deepEqual(pos, { row: 0, col: 0 });
+      const future = await page.locator('.habit-card:has-text("Jeûne") .cal__cell[data-state="future"]').count();
+      assert.ok(future > 300, `jours à venir affichés : ${future}`);
+    });
+
+    await check('Appuis longs : case du calendrier (corriger le jour) et carte (options)', async () => {
+      const cell = page.locator('.habit-card:has-text("OMAD") .cal__cell[data-today]');
+      await longPress(cell);
+      await page.waitForSelector('.toast:has-text("OMAD : annulé")');
+      await longPress(cell);
+      await page.waitForSelector('.toast:has-text("OMAD : validé")');
+      await longPress(page.locator('.habit-card:has-text("OMAD") .habit-card__head'));
+      await page.waitForSelector('.sheet:has-text("Voir la fiche et les statistiques")');
+      await page.goBack();
+      await page.waitForSelector('.sheet', { state: 'detached' });
     });
 
     await check('Créer une habitude personnalisée (nombre + valeur cible)', async () => {
@@ -219,6 +260,11 @@ async function check(name, fn) {
       await page.click('text=Tout voir');
       await page.click('.segmented button:has-text("Plus tard")');
       assert.equal(await page.locator('.todo', { hasText: 'passeport' }).count(), 1);
+      // appui long sur une to-do : ses options
+      await longPress(page.locator('.todo', { hasText: 'passeport' }).locator('.todo__title'));
+      await page.waitForSelector('.sheet:has-text("Choisir une date")');
+      await page.goBack();
+      await page.waitForSelector('.sheet', { state: 'detached' });
       await page.click('[aria-label="Retour"]');
     });
 
@@ -242,9 +288,17 @@ async function check(name, fn) {
       await shot('jour2');
     });
 
+    await check('Appui long sur « Saisir » : reprend la dernière valeur (Eau : 2 L)', async () => {
+      await page.click('.nav__item[aria-label="Habitudes"]');
+      await longPress(page.locator('.habit-card:has-text("Eau") .habit-card__btn'));
+      await page.waitForSelector('.toast:has-text("Eau : 2 L (comme la dernière fois)")');
+      assert.equal(await page.locator('.habit-card', { hasText: 'Eau' }).locator('.habit-card__btn--done').count(), 1);
+      await page.click('.nav__item[aria-label="Accueil"]');
+    });
+
     await check('Correction d’un jour passé depuis le calendrier annuel', async () => {
       await page.click('.nav__item[aria-label="Progrès"]');
-      await page.click('.year .heat__cell[aria-label^="lundi 7 décembre"]');
+      await page.click('.cal__cell[aria-label^="lundi 7 décembre"]');
       await page.waitForSelector('.sheet');
       assert.match(await page.textContent('.sheet'), /Journée parfaite/);
       await page.locator('.sheet .list-item', { hasText: 'Jeûne' }).locator('.chip').click(); // annuler
@@ -283,6 +337,34 @@ async function check(name, fn) {
       assert.match(await page.textContent('.mini-mtn'), /Palier 1/);
       await shot('hors-ligne');
       await context.setOffline(false);
+    });
+
+    await check('Montagne en plein écran et avatar personnalisé', async () => {
+      await page.click('.nav__item[aria-label="Progrès"]');
+      await page.click('.mountain-card--link');
+      await page.waitForSelector('.mtn-hero');
+      assert.match(await page.textContent('.mtn-page'), /Camp de base[\s\S]*Camp 1 · palier 50/);
+      await page.click('.mtn-hero >> text=Avatar');
+      await page.click('.sheet .segmented button:has-text("Homme")');
+      await page.click('.hair-choice:has-text("Bouclée")');
+      await page.click('.sheet >> text=Enregistrer');
+      await page.waitForSelector('.toast:has-text("Avatar enregistré")');
+      assert.equal(await page.locator('text=Crée ton avatar').count(), 0);
+      await shot('montagne-avatar');
+      await page.click('[aria-label="Retour"]');
+    });
+
+    await check('Calendrier par blocs de 6 semaines : jour 42 en bas à droite, jour 43 en haut à gauche', async () => {
+      await context.clock.setSystemTime(new Date('2027-01-17T12:00:00+01:00')); // dimanche, jour 42
+      await context.clock.runFor(61_000); // l'app vérifie la date chaque minute
+      await page.click('.nav__item[aria-label="Habitudes"]');
+      await page.waitForFunction(() => !!document.querySelector('.habit-card .cal__cell[data-today][data-date="2027-01-17"]'));
+      assert.deepEqual(await todayCellPosition('.habit-card:has-text("Jeûne")'), { row: 5, col: 6 });
+      await context.clock.setSystemTime(new Date('2027-01-18T08:00:00+01:00')); // lundi, jour 43 (semaine 7)
+      await context.clock.runFor(61_000);
+      await page.waitForFunction(() => !!document.querySelector('.habit-card .cal__cell[data-today][data-date="2027-01-18"]'));
+      assert.deepEqual(await todayCellPosition('.habit-card:has-text("Jeûne")'), { row: 0, col: 0 });
+      await shot('semaine-7');
     });
 
     await check('PWA installable (critères Chrome)', async () => {

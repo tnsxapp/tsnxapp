@@ -41,6 +41,7 @@ import {
   sessions,
   sessionsByDate,
   setGymDays,
+  setGroupDone,
   setSetsDone,
   settings,
   switchSessionProgram,
@@ -55,7 +56,8 @@ import { ConfirmSheet, Sheet } from '../components/Sheet';
 import { DayChips, Empty, Field, PageHead, Ring, Stat, pct } from '../components/basics';
 import { ColorPicker } from '../components/Pickers';
 import { BarChart } from '../components/Charts';
-import { toast } from '../toast';
+import { toast, undoToast } from '../toast';
+import { useLongPress } from '../gestures';
 
 // ——— Écran Sport ———
 
@@ -319,15 +321,29 @@ function MonthCalendar() {
 
 // ——— Séance en cours ———
 
-function ExerciseRow({ ex, s, date }: { ex: Exercise; s: WorkoutSession | null; date: ISODate }) {
+function ExerciseRow({ ex, s, date, group }: { ex: Exercise; s: WorkoutSession | null; date: ISODate; group: ExerciseGroup }) {
   const done = !!s?.done.includes(ex.id);
   const total = setCount(ex.spec);
   const setsDone = s?.sets[ex.id] ?? 0;
+  // Appui long sur la coche : tout le groupe d'un coup (ex. tout le cardio), annulable.
+  const groupPress = useLongPress(() => {
+    const before = s ? [...s.done] : [];
+    const allDone = group.exercises.every((e) => s?.done.includes(e.id));
+    setGroupDone(date, group.id, !allDone);
+    undoToast(
+      `${group.name} : ${group.exercises.length} exercice${group.exercises.length > 1 ? 's' : ''} ${allDone ? 'annulés' : 'validés'}`,
+      () => {
+        setGroupDone(date, group.id, false);
+        for (const e of group.exercises) if (before.includes(e.id)) toggleExercise(date, e.id);
+      },
+    );
+  });
   return (
     <div class={`ex${done ? ' is-done' : ''}`}>
       <button
         type="button"
-        class="ex__check"
+        {...groupPress}
+        class="ex__check long-pressable"
         aria-pressed={done}
         aria-label={`${ex.name} : ${done ? 'annuler' : 'valider'}`}
         onClick={() => {
@@ -399,7 +415,7 @@ export function SessionView({ date, embedded = false }: { date: ISODate; embedde
               </span>
             </div>
             {[...todo, ...done].map((e) => (
-              <ExerciseRow key={e.id} ex={e} s={live} date={date} />
+              <ExerciseRow key={e.id} ex={e} s={live} date={date} group={g} />
             ))}
           </div>
         );

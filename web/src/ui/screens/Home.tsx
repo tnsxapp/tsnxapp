@@ -26,7 +26,8 @@ import { navigate } from '../router';
 import { cv } from '../theme';
 import { Bar, LogoMark, Ring } from '../components/basics';
 import { Mountain } from '../components/Mountain';
-import { logHabit } from './HabitSheets';
+import { logHabit, quickLog } from './HabitSheets';
+import { useLongPress } from '../gestures';
 import { openBookEditor, openPageSheet } from './Reading';
 import { openTodoEditor, TodoRow } from './Todos';
 import { openHabitEditor } from './HabitSheets';
@@ -197,6 +198,8 @@ function ObjectiveRow({ h }: { h: Habit }) {
   const val = getHabitValue(h.id, t);
   const v = currentVersion(h);
   const weekly = v.schedule.type === 'weekly';
+  const quick = h.kind !== 'check' && h.kind !== 'text';
+  const valuePress = useLongPress(() => quickLog(h, t));
   const sub = weekly
     ? `${weekCount(h, idx, t)} sur ${v.schedule.type === 'weekly' ? v.schedule.times : 0} cette semaine`
     : val !== undefined && h.kind !== 'check'
@@ -220,7 +223,12 @@ function ObjectiveRow({ h }: { h: Habit }) {
           <Check size={18} strokeWidth={3} />
         </button>
       ) : (
-        <button type="button" class={`now-btn${h.kind === 'check' ? '' : ' now-btn--value'}`} onClick={() => logHabit(h, t)}>
+        <button
+          type="button"
+          class={`now-btn${h.kind === 'check' ? '' : ' now-btn--value long-pressable'}`}
+          {...(quick ? valuePress : {})}
+          onClick={() => logHabit(h, t)}
+        >
           {h.kind === 'check' ? 'Fait' : 'Saisir'}
         </button>
       )}

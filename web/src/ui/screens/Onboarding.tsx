@@ -4,7 +4,16 @@ import { addDays, formatFull, isISODate, maxDate } from '../../core/dates';
 import { exerciseCount } from '../../core/gym';
 import { PROGRAM_LENGTH, type Weekday } from '../../core/types';
 import { habitFromTemplate, HABIT_TEMPLATES } from '../../data/seed';
-import { addHabits, applyNativeRestore, autoBackup, livePrograms, nativeRestore, setGymDays, today, updateSettings } from '../../data/store';
+import {
+  addHabits,
+  applyNativeRestore,
+  autoBackup,
+  livePrograms,
+  nativeRestore,
+  setGymDays,
+  today,
+  updateSettings,
+} from '../../data/store';
 import { HabitIcon } from '../icons';
 import { cv } from '../theme';
 import { DayChips, Field, LogoMark } from '../components/basics';

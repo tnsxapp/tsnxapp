@@ -131,3 +131,19 @@ export function mountainState(days: DayStatus[], progress: ProgramProgress, toda
 }
 
 export const CAMP_NAMES = ['Camp de base', 'Camp 1', 'Camp 2', 'Camp 3', 'Camp 4', 'Camp 5', 'Sommet'] as const;
+
+/** Date d'arrivée à chaque camp (palier 50, 100, … 300) ; null si pas encore atteint. */
+export function campDates(days: DayStatus[]): (ISODate | null)[] {
+  const out: (ISODate | null)[] = Array.from({ length: SUMMIT_STEPS / CAMP_EVERY }, () => null);
+  let n = 0;
+  for (const d of days) {
+    if (d.perfect !== true) continue;
+    n++;
+    if (n % CAMP_EVERY === 0 && n <= SUMMIT_STEPS) out[n / CAMP_EVERY - 1] = d.date;
+  }
+  return out;
+}
+
+/** Altitude symbolique : le sommet (palier 300) culmine à 4 808 m, comme le mont Blanc. */
+export const SUMMIT_ALTITUDE = 4808;
+export const altitudeFor = (steps: number) => Math.round((Math.min(steps, SUMMIT_STEPS) / SUMMIT_STEPS) * SUMMIT_ALTITUDE);

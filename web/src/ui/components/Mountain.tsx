@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { CAMP_EVERY, SUMMIT_STEPS } from '../../core/types';
 import { LOGO_ROCK, LOGO_SILHOUETTE } from '../logo-data';
+import { settings } from '../../data/store';
+import { AvatarFigure } from './Avatar';
 
 /**
  * La montagne de progression, dessinée à partir du logo tsnx.
@@ -82,14 +84,46 @@ function useAnimatedSteps(steps: number): number {
   return shown;
 }
 
-export function Mountain({ steps, compact = false, label = true }: { steps: number; compact?: boolean; label?: boolean }) {
+const CAMP_LABELS = ['Camp 1', 'Camp 2', 'Camp 3', 'Camp 4', 'Camp 5'];
+
+export function Mountain({
+  steps,
+  compact = false,
+  label = true,
+  detailed = false,
+}: {
+  steps: number;
+  compact?: boolean;
+  label?: boolean;
+  /** Vue plein écran : noms des camps, repères tous les 10 paliers, camp de base et sommet nommés. */
+  detailed?: boolean;
+}) {
   const shown = useAnimatedSteps(steps);
+  const avatar = settings.value.avatar;
   const f = shown / SUMMIT_STEPS;
   const [cx, cy] = trailPoint(f);
   const camps = Array.from({ length: SUMMIT_STEPS / CAMP_EVERY - 1 }, (_, i) => (i + 1) * CAMP_EVERY);
   const done = TOTAL * Math.min(1, f);
   const reached = steps >= SUMMIT_STEPS;
-  const uid = compact ? 'm-c' : 'm-f';
+  const uid = compact ? 'm-c' : detailed ? 'm-d' : 'm-f';
+  const ticks = detailed ? Array.from({ length: SUMMIT_STEPS / 10 - 1 }, (_, i) => (i + 1) * 10).filter((t) => t % CAMP_EVERY !== 0) : [];
+  const text = (x: number, y: number, s: string, anchor: 'start' | 'end' | 'middle', size = 10) => (
+    <text
+      x={x}
+      y={y}
+      text-anchor={anchor}
+      font-size={size}
+      font-weight="800"
+      fill="#121214"
+      font-family="var(--font)"
+      paint-order="stroke"
+      stroke="#ffffff"
+      stroke-width="3"
+      stroke-linejoin="round"
+    >
+      {s}
+    </text>
+  );
 
   return (
     <svg
@@ -97,7 +131,7 @@ export function Mountain({ steps, compact = false, label = true }: { steps: numb
       viewBox={compact ? '40 70 330 290' : '0 0 400 360'}
       role="img"
       aria-label={`Montagne : palier ${steps} sur ${SUMMIT_STEPS}`}
-      preserveAspectRatio="xMidYMax slice"
+      preserveAspectRatio={detailed ? 'xMidYMid slice' : 'xMidYMax slice'}
     >
       <defs>
         <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="0" y2="1">
@@ -155,6 +189,12 @@ export function Mountain({ steps, compact = false, label = true }: { steps: numb
         )}
       </g>
 
+      {/* Repères tous les 10 paliers */}
+      {ticks.map((t) => {
+        const [x, y] = trailPoint(t / SUMMIT_STEPS);
+        return <circle key={t} cx={x} cy={y} r="1.6" fill={steps >= t ? '#121214' : '#ffffff'} stroke="#121214" stroke-width="0.8" />;
+      })}
+
       {/* Camps */}
       {!compact &&
         camps.map((c) => {
@@ -171,26 +211,22 @@ export function Mountain({ steps, compact = false, label = true }: { steps: numb
                 stroke-linejoin="round"
               />
               <circle r="2.6" fill={ok ? '#121214' : '#ffffff'} stroke="#121214" stroke-width="1.2" />
-              {label && (
-                <text
-                  x={x > 200 ? 8 : -8}
-                  y="4"
-                  text-anchor={x > 200 ? 'start' : 'end'}
-                  class="mtn-camp-label"
-                  font-size="10"
-                  font-weight="800"
-                  fill="#121214"
-                  font-family="var(--font)"
-                  paint-order="stroke"
-                  stroke="#ffffff"
-                  stroke-width="3"
-                >
-                  {c}
-                </text>
-              )}
+              {label &&
+                (detailed
+                  ? x < 200
+                    ? text(13, -7, `${CAMP_LABELS[c / CAMP_EVERY - 1]} · ${c}`, 'start', 8.5)
+                    : text(-6, -7, `${CAMP_LABELS[c / CAMP_EVERY - 1]} · ${c}`, 'end', 8.5)
+                  : text(x > 200 ? 8 : -8, 4, String(c), x > 200 ? 'start' : 'end'))}
             </g>
           );
         })}
+
+      {detailed && (
+        <>
+          {text(TRAIL[0][0] + 14, TRAIL[0][1] - 4, 'Camp de base', 'start', 8.5)}
+          {text(232, 50, `Sommet · ${SUMMIT_STEPS}`, 'middle', 9)}
+        </>
+      )}
 
       {/* Sommet */}
       <g transform="translate(232 84)">
@@ -212,12 +248,12 @@ export function Mountain({ steps, compact = false, label = true }: { steps: numb
         />
       </g>
 
-      {/* Grimpeur */}
+      {/* Grimpeur : l'avatar, debout sur son palier */}
       <g transform={`translate(${cx} ${cy})`}>
-        <circle class="climber__halo" r={compact ? 16 : 11} fill="var(--brand)" opacity="0.5" />
-        <circle r={compact ? 9 : 6.5} fill="#ffffff" stroke="var(--brand)" stroke-width={compact ? 5 : 3.2} />
+        <ellipse class="climber__halo" rx={compact ? 14 : 10} ry={compact ? 5 : 3.6} fill="var(--brand)" opacity="0.55" />
+        <AvatarFigure cfg={avatar} scale={compact ? 0.95 : detailed ? 0.95 : 0.66} />
         {!compact && label && (
-          <g transform="translate(0 -21)">
+          <g transform={`translate(0 ${detailed ? -50 : -37})`}>
             <rect x="-17" y="-11" width="34" height="20" rx="10" fill="#121214" />
             <text y="3.5" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff" font-family="var(--font)">
               {Math.round(shown)}

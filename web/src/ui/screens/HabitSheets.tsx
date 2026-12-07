@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { Archive, Flame, Pencil, RotateCcw, Trash } from 'lucide-preact';
+import { Archive, ChartNoAxesColumn, Flame, Pencil, RotateCcw, Trash } from 'lucide-preact';
 import {
   addDays,
   dateRange,
@@ -11,6 +11,7 @@ import {
   relativeDay,
   spanMinutes,
   capitalize,
+  formatLong,
   startOfWeek,
 } from '../../core/dates';
 import {
@@ -24,6 +25,7 @@ import {
   habitStats,
   isDue,
   isDoneOn,
+  isActiveOn,
   isFinished,
   isTimeRange,
   isWeekly,
@@ -32,15 +34,17 @@ import {
   versionAt,
   weekCount,
 } from '../../core/habits';
-import type { Habit, HabitKind, ISODate, Schedule, Target, Weekday } from '../../core/types';
+import type { Habit, HabitKind, HabitValue, ISODate, Schedule, Target, Weekday } from '../../core/types';
 import {
   archiveHabit,
   createHabit,
   deleteHabit,
   getHabitValue,
+  habitLogs,
   habits,
   liveHabits,
   logIndex,
+  progress,
   resumeHabit,
   setHabitValue,
   today,
@@ -57,8 +61,8 @@ import { ConfirmSheet, Sheet } from '../components/Sheet';
 import { DayChips, Field, Segmented, Stat, Switch, pct } from '../components/basics';
 import { ColorPicker, IconPicker } from '../components/Pickers';
 import { LineChart } from '../components/Charts';
-import { HabitGrid } from '../components/Heatmaps';
-import { toast } from '../toast';
+import { Calendar, habitCell } from '../components/Heatmaps';
+import { toast, undoToast } from '../toast';
 
 // ——— Action principale : cocher ou saisir ———
 
@@ -70,6 +74,142 @@ export function logHabit(h: Habit, date: ISODate) {
     return;
   }
   openSheet(() => <HabitLogSheet habitId={h.id} date={date} />);
+}
+
+// ——— Appuis longs ———
+
+/** Appui long sur une case du calendrier : corriger ce jour-là. */
+export function correctDay(h: Habit, date: ISODate): void {
+  const t = today.value;
+  if (date > t) {
+    toast("Ce jour n'est pas encore arrivé");
+    return;
+  }
+  if (!isActiveOn(h, date)) {
+    toast('Ce jour est hors de la période de suivi');
+    return;
+  }
+  if (h.kind !== 'check') {
+    openSheet(() => <HabitLogSheet habitId={h.id} date={date} />);
+    return;
+  }
+  const was = getHabitValue(h.id, date) === true;
+  toggleHabitCheck(h.id, date);
+  const label = date === t ? "aujourd'hui" : formatLong(date);
+  undoToast(`${h.name} : ${was ? 'annulé' : 'validé'} pour ${label}`, () => toggleHabitCheck(h.id, date));
+}
+
+/** Dernière valeur saisie avant `date`, sinon la valeur cible. */
+function lastValue(h: Habit, date: ISODate): { value: HabitValue; from: 'last' | 'target' } | null {
+  let best: { date: ISODate; value: HabitValue } | null = null;
+  for (const l of habitLogs.value.values()) {
+    if (l.habitId !== h.id || l.deletedAt || l.date >= date) continue;
+    if (!best || l.date > best.date) best = { date: l.date, value: l.value };
+  }
+  if (best) return { value: best.value, from: 'last' };
+  const target = versionAt(h, date)?.target;
+  if (!target) return null;
+  if (h.kind === 'number' && typeof target.value === 'number') return { value: target.value, from: 'target' };
+  if (h.kind === 'time' && typeof target.value === 'string') return { value: target.value, from: 'target' };
+  return null;
+}
+
+/** Appui long sur « Saisir » : reprend la dernière valeur (ou la cible), annulable. */
+export function quickLog(h: Habit, date: ISODate): void {
+  if (h.kind === 'check' || h.kind === 'text') {
+    logHabit(h, date);
+    return;
+  }
+  const v = lastValue(h, date);
+  if (!v) {
+    openSheet(() => <HabitLogSheet habitId={h.id} date={date} />);
+    return;
+  }
+  const previous = getHabitValue(h.id, date);
+  setHabitValue(h.id, date, v.value);
+  undoToast(`${h.name} : ${formatValue(h, v.value)} (${v.from === 'last' ? 'comme la dernière fois' : 'objectif'})`, () =>
+    setHabitValue(h.id, date, previous ?? null),
+  );
+}
+
+/** Appui long sur une carte : options de l'habitude. */
+export function openHabitActions(h: Habit) {
+  const finished = isFinished(h, today.value);
+  openSheet(() => (
+    <Sheet title={h.name}>
+      <div class="list" style={cv(h.color)}>
+        <button
+          type="button"
+          class="list-item"
+          onClick={() => {
+            closeSheet();
+            setTimeout(() => openHabitDetail(h.id), 260);
+          }}
+        >
+          <span class="list-item__icon">
+            <ChartNoAxesColumn size={19} />
+          </span>
+          <span class="list-item__title">Voir la fiche et les statistiques</span>
+        </button>
+        <button
+          type="button"
+          class="list-item"
+          onClick={() => {
+            closeSheet();
+            setTimeout(() => openHabitEditor(h), 260);
+          }}
+        >
+          <span class="list-item__icon">
+            <Pencil size={19} />
+          </span>
+          <span class="list-item__title">Modifier</span>
+        </button>
+        <button
+          type="button"
+          class="list-item"
+          onClick={() => {
+            closeSheet();
+            if (finished) resumeHabit(h.id);
+            else archiveHabit(h.id);
+          }}
+        >
+          <span class="list-item__icon">{finished ? <RotateCcw size={19} /> : <Archive size={19} />}</span>
+          <span class="list-item__title">{finished ? 'Reprendre le suivi' : "Archiver (garder l'historique)"}</span>
+        </button>
+        <button
+          type="button"
+          class="list-item"
+          style={{ color: 'var(--danger)' }}
+          onClick={() => {
+            closeSheet();
+            setTimeout(
+              () =>
+                openSheet(() => (
+                  <ConfirmSheet
+                    title="Supprimer avec l'historique ?"
+                    danger
+                    confirm="Supprimer"
+                    text={
+                      <>
+                        « {h.name} » et toutes ses saisies seront retirées. Pour arrêter le suivi en gardant le passé, choisis plutôt
+                        Archiver.
+                      </>
+                    }
+                    onConfirm={() => deleteHabit(h.id)}
+                  />
+                )),
+              260,
+            );
+          }}
+        >
+          <span class="list-item__icon" style={{ color: 'var(--danger)' }}>
+            <Trash size={19} />
+          </span>
+          <span class="list-item__title">Supprimer</span>
+        </button>
+      </div>
+    </Sheet>
+  ));
 }
 
 // ——— Saisie d'une valeur ———
@@ -786,10 +926,19 @@ function HabitDetail({ id }: { id: string }) {
         )}
 
         <div class="card">
-          <div class="card-title" style={{ marginBottom: 12 }}>
-            10 dernières semaines
+          <div class="row" style={{ marginBottom: 12 }}>
+            <div class="card-title grow">Calendrier</div>
+            <span class="faint small">Touche un jour pour le corriger</span>
           </div>
-          <HabitGrid habit={h} idx={idx} today={t} />
+          <Calendar
+            start={progress.value.start}
+            end={progress.value.end}
+            today={t}
+            cell={habitCell(h, idx, t, progress.value.start, progress.value.end)}
+            numbers
+            label={`Calendrier de ${h.name}`}
+            onTap={(d) => correctDay(h, d)}
+          />
         </div>
 
         <div class="card" style={{ padding: '8px 16px' }}>
